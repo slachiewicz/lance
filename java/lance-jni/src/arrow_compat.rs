@@ -17,7 +17,7 @@ use std::io::Cursor;
 use std::sync::Arc;
 
 use arrow::compute::cast;
-use arrow::ipc::convert::{fb_to_schema, try_schema_from_ipc_buffer};
+use arrow::ipc::convert::{try_fb_to_schema, try_schema_from_ipc_buffer};
 use arrow::ipc::reader::{FileReader, StreamReader};
 use arrow::ipc::writer::{FileWriter, StreamWriter};
 use arrow::ipc::{Block, Footer, Message, MessageHeader, root_as_footer, root_as_message};
@@ -442,7 +442,7 @@ pub(crate) fn ipc_schema(bytes: &[u8]) -> Option<SchemaRef> {
     std::panic::catch_unwind(|| {
         if bytes.starts_with(ARROW_FILE_MAGIC) {
             let schema = ipc_file_footer(bytes)?.schema()?;
-            Some(Arc::new(fb_to_schema(schema)))
+            try_fb_to_schema(schema).ok().map(Arc::new)
         } else {
             try_schema_from_ipc_buffer(bytes).ok().map(Arc::new)
         }
