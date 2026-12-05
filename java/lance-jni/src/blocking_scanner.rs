@@ -909,15 +909,14 @@ fn inner_open_stream(env: &mut JNIEnv, j_scanner: JObject, stream_addr: jlong) -
     // the Arrow C Data Interface, so requiring `release == None` is the contract for "empty".
     //
     // The struct is allocated by Arrow Java inside an ArrowBuf and is not guaranteed to be aligned
-    // (hence `write_unaligned` below), so we must not form a reference to it. We read only the
-    // `release` field through an unaligned read: `addr_of!` computes the field address without
-    // creating an intermediate, possibly-unaligned reference, and the field is an `Option<fn>`
-    // which is `Copy` with no destructor, so reading a copy of it leaves the caller's stream
-    // untouched.
+    // (hence `write_unaligned` below), so we must not form a reference to it. The `release`
+    // field is private, so we take an unaligned bitwise copy of the struct and ask the copy.
+    // `ManuallyDrop` keeps the copy's destructor, which would call `release`, from running, so
+    // the caller's stream is left untouched.
     let release_is_set = unsafe {
         let stream_ptr = stream_addr as *const FFI_ArrowArrayStream;
-        let release = std::ptr::read_unaligned(std::ptr::addr_of!((*stream_ptr).release));
-        release.is_some()
+        let copy = std::mem::ManuallyDrop::new(std::ptr::read_unaligned(stream_ptr));
+        copy.release().is_some()
     };
     if release_is_set {
         return Err(Error::input_error(
