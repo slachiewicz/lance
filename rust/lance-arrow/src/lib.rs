@@ -28,7 +28,9 @@ use arrow_array::{
 };
 use arrow_buffer::{BooleanBufferBuilder, MutableBuffer, NullBuffer};
 use arrow_data::ArrayDataBuilder;
-use arrow_schema::{ArrowError, DataType, Field, Fields, IntervalUnit, Schema, SortOptions};
+use arrow_schema::{
+    ArrowError, DataType, Field, Fields, IntervalUnit, Metadata, Schema, SortOptions,
+};
 use arrow_select::{interleave::interleave, take::take};
 use rand::prelude::*;
 
@@ -635,11 +637,11 @@ pub trait RecordBatchExt {
     fn project_by_schema(&self, schema: &Schema) -> Result<RecordBatch>;
 
     /// metadata of the schema.
-    fn metadata(&self) -> &HashMap<String, String>;
+    fn metadata(&self) -> &Metadata;
 
     /// Add metadata to the schema.
     fn add_metadata(&self, key: String, value: String) -> Result<RecordBatch> {
-        let mut metadata = self.metadata().clone();
+        let mut metadata: HashMap<String, String> = self.metadata().into();
         metadata.insert(key, value);
         self.with_metadata(metadata)
     }
@@ -805,13 +807,13 @@ impl RecordBatchExt for RecordBatch {
         self.try_new_from_struct_array(project(&struct_array, schema.fields())?)
     }
 
-    fn metadata(&self) -> &HashMap<String, String> {
+    fn metadata(&self) -> &Metadata {
         self.schema_ref().metadata()
     }
 
     fn with_metadata(&self, metadata: HashMap<String, String>) -> Result<RecordBatch> {
         let mut schema = self.schema_ref().as_ref().clone();
-        schema.metadata = metadata;
+        schema.metadata = metadata.into();
         Self::try_new(schema.into(), self.columns().into())
     }
 
