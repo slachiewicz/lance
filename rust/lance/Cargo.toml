@@ -142,7 +142,7 @@ geoarrow-schema = { workspace = true }
 geo-types = { workspace = true }
 datafusion-substrait = { workspace = true }
 parquet = { workspace = true }
-parquet-variant-compute = "59.2.0"
+parquet-variant-compute = "60.2.0"
 reqwest = { workspace = true, features = ["rustls"] }
 wiremock.workspace = true
 
