@@ -474,7 +474,7 @@ impl TableProvider for HybridTableProvider {
     async fn scan(
         &self,
         state: &dyn Session,
-        projection: Option<&Vec<usize>>,
+        projection: Option<&[usize]>,
         _filters: &[Expr],
         _limit: Option<usize>,
     ) -> Result<Arc<dyn ExecutionPlan>> {
@@ -513,7 +513,7 @@ impl TableProvider for HybridTableProvider {
         let logical = fuse_candidates(vector, fts, rrf_k, self.options.limit)?;
         let mut plan = state.create_physical_plan(&logical).await?;
         let indices = projection
-            .cloned()
+            .map(|projection| projection.to_vec())
             .unwrap_or_else(|| (0..self.schema.fields().len()).collect());
         let projected_schema = self.schema.project(&indices)?;
         let mut payload =
@@ -598,7 +598,7 @@ impl TableProvider for CandidatePlan {
     async fn scan(
         &self,
         _state: &dyn Session,
-        projection: Option<&Vec<usize>>,
+        projection: Option<&[usize]>,
         _filters: &[Expr],
         _limit: Option<usize>,
     ) -> Result<Arc<dyn ExecutionPlan>> {
