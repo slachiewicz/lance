@@ -19,16 +19,16 @@ name = "lance"
 crate-type = ["cdylib"]
 
 [dependencies]
-arrow = { version = "59.2.0", features = ["pyarrow"] }
-arrow-array = "59.2.0"
-arrow-cast = "59.2.0"
-arrow-data = "59.2.0"
-arrow-schema = "59.2.0"
+arrow = { version = "60.2.0", features = ["pyarrow"] }
+arrow-array = "60.2.0"
+arrow-cast = "60.2.0"
+arrow-data = "60.2.0"
+arrow-schema = "60.2.0"
 object_store = "0.14.2"
 url = "2.5.7"
-datafusion = { version = "55.0.0", default-features = false }
-datafusion-ffi = { version = "55.0.0", default-features = false }
-datafusion-common = "55.0.0"
+datafusion = { version = "56.0.0", default-features = false }
+datafusion-ffi = { version = "56.0.0", default-features = false }
+datafusion-common = "56.0.0"
 async-trait = "0.1"
 chrono = "0.4.42"
 env_logger = "0.11.7"
@@ -106,3 +106,6 @@ incremental = false
 
 [lints.clippy]
 disallowed_macros = "deny"
+
+[patch.crates-io]
+geodatafusion = { git = "https://github.com/datafusion-contrib/geodatafusion", rev = "3f99c865db4533200cd363f02df5ab83a6aed44c" }

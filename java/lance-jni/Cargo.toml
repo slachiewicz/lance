@@ -35,11 +35,11 @@ lance-core = { path = "../../rust/lance-core", features = ["metrics"] }
 lance-file = { path = "../../rust/lance-file" }
 lance-select = { path = "../../rust/lance-select" }
 lance-table = { path = "../../rust/lance-table" }
-arrow = { version = "59.2.0", features = ["ffi"] }
-arrow-array = "59.2.0"
-arrow-schema = "59.2.0"
-datafusion = { version = "55.0.0", default-features = false }
-datafusion-common = "55.0.0"
+arrow = { version = "60.2.0", features = ["ffi"] }
+arrow-array = "60.2.0"
+arrow-schema = "60.2.0"
+datafusion = { version = "56.0.0", default-features = false }
+datafusion-common = "56.0.0"
 futures = "0.3"
 object_store = { version = "0.14.2" }
 tokio = { version = "1.23", features = [
@@ -85,3 +85,6 @@ strip = true
 
 [lints.clippy]
 disallowed_macros = "deny"
+
+[patch.crates-io]
+geodatafusion = { git = "https://github.com/datafusion-contrib/geodatafusion", rev = "3f99c865db4533200cd363f02df5ab83a6aed44c" }
