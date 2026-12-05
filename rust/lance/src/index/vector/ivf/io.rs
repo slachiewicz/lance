@@ -73,7 +73,7 @@ async fn write_pq_codes(writer: &mut dyn Writer, arrays: &[&dyn Array]) -> Resul
         if let Some(values) = array.as_any().downcast_ref::<PrimitiveArray<UInt8Type>>() {
             write_primitive_values(writer, values).await?;
         } else if let Some(codes) = array.as_any().downcast_ref::<FixedSizeListArray>() {
-            let value_offset = codes.value_offset(0) as usize;
+            let value_offset = codes.value_offset_at(0);
             let value_len = codes.len() * codes.value_length() as usize;
             let values = codes.values().slice(value_offset, value_len);
             let values = values
