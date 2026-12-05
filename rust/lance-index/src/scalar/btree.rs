@@ -53,8 +53,8 @@ use arrow_array::{
 use arrow_ord::ord::make_comparator;
 use arrow_schema::{DataType, Field, IntervalUnit, Schema, SortOptions};
 use async_trait::async_trait;
-use datafusion_common::hash_utils::{RandomState, with_hashes};
 use datafusion_common::float_semantics::normalize_floats;
+use datafusion_common::hash_utils::{RandomState, with_hashes};
 use datafusion_common::{DFSchema, DataFusionError, ScalarValue};
 use datafusion_physical_expr::{PhysicalExpr, PhysicalSortExpr, expressions::Column};
 use datafusion_physical_plan::{

@@ -16,7 +16,8 @@ impl PostingList {
         max_score: Option<f32>,
         length: Option<u32>,
     ) -> Result<Self> {
-        let posting_tail_codec = parse_posting_tail_codec(&batch.schema_ref().metadata().clone().into())?;
+        let posting_tail_codec =
+            parse_posting_tail_codec(&batch.schema_ref().metadata().clone().into())?;
         let block_size = parse_posting_block_size(&batch.schema_ref().metadata().clone().into())?;
         Self::from_batch_with_tail_codec(batch, max_score, length, posting_tail_codec, block_size)
     }

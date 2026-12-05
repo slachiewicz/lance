@@ -236,9 +236,11 @@ fn decode_ipc_stream(data: &Bytes) -> Result<(Vec<RecordBatch>, usize), ArrowErr
     } = schema_message;
     let schema_msg = root_as_message(&buffer[prefix_len..metadata_len])
         .map_err(|e| ArrowError::ParseError(format!("IPC schema parse error: {e}")))?;
-    let schema = Arc::new(try_fb_to_schema(schema_msg.header_as_schema().ok_or_else(
-        || ArrowError::ParseError("IPC stream: first message is not a schema".into()),
-    )?)?);
+    let schema = Arc::new(try_fb_to_schema(
+        schema_msg.header_as_schema().ok_or_else(|| {
+            ArrowError::ParseError("IPC stream: first message is not a schema".into())
+        })?,
+    )?);
     let mut decoder = FileDecoder::new(schema, version);
 
     let mut batches = Vec::new();
