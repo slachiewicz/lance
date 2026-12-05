@@ -16,8 +16,8 @@ impl PostingList {
         max_score: Option<f32>,
         length: Option<u32>,
     ) -> Result<Self> {
-        let posting_tail_codec = parse_posting_tail_codec(batch.schema_ref().metadata())?;
-        let block_size = parse_posting_block_size(batch.schema_ref().metadata())?;
+        let posting_tail_codec = parse_posting_tail_codec(&batch.schema_ref().metadata().clone().into())?;
+        let block_size = parse_posting_block_size(&batch.schema_ref().metadata().clone().into())?;
         Self::from_batch_with_tail_codec(batch, max_score, length, posting_tail_codec, block_size)
     }
 
@@ -30,7 +30,7 @@ impl PostingList {
     ) -> Result<Self> {
         let positions_layout = if batch.column_by_name(COMPRESSED_POSITION_COL).is_some() {
             PositionsLayout::SharedStream(parse_shared_position_codec(
-                batch.schema_ref().metadata(),
+                &batch.schema_ref().metadata().clone().into(),
             )?)
         } else if batch.column_by_name(POSITION_COL).is_some() {
             PositionsLayout::LegacyPerDoc
@@ -487,7 +487,7 @@ impl CompressedPostingList {
                 .values()
                 .to_vec();
             let codec = shared_position_codec.unwrap_or_else(|| {
-                parse_shared_position_codec(batch.schema_ref().metadata())
+                parse_shared_position_codec(&batch.schema_ref().metadata().clone().into())
                     .expect("shared position stream codec metadata should be valid")
             });
             Some(CompressedPositionStorage::SharedStream(

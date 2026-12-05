@@ -72,7 +72,7 @@ impl SidecarRewrite {
         let mut builder = BlobDescriptorArrayBuilder::new_with_metadata(
             field.name(),
             field.is_nullable(),
-            field.metadata().clone(),
+            field.metadata().clone().into(),
         );
         // Inline payloads are copied into the output. Read them in one planned
         // read, which coalesces neighbours, instead of a round trip per row.

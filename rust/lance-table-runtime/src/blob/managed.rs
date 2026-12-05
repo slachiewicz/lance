@@ -231,7 +231,7 @@ pub async fn preserve_managed_descriptors(
     let mut builder = BlobDescriptorArrayBuilder::new_with_metadata(
         field.name(),
         field.is_nullable(),
-        field.metadata().clone(),
+        field.metadata().clone().into(),
     );
     let mut locator = BlobLocator::new(dataset, field_id);
     // Inline payloads are copied into the output. Read them in one planned

@@ -60,7 +60,7 @@ fn posting_schema(
         .iter()
         .map(|field| {
             if field.name() == COMPRESSED_POSITION_COL {
-                let mut metadata = field.metadata().clone();
+                let mut metadata: HashMap<String, String> = field.metadata().clone().into();
                 metadata.insert(
                     STRUCTURAL_ENCODING_META_KEY.into(),
                     STRUCTURAL_ENCODING_MINIBLOCK.into(),
@@ -86,7 +86,7 @@ fn without_position_chunk_hint(schema: Schema) -> Schema {
                     .map(String::as_str)
                     == Some(STRUCTURAL_ENCODING_MINIBLOCK)
             {
-                let mut metadata = field.metadata().clone();
+                let mut metadata: HashMap<String, String> = field.metadata().clone().into();
                 metadata.remove(STRUCTURAL_ENCODING_META_KEY);
                 Arc::new(field.as_ref().clone().with_metadata(metadata))
             } else {

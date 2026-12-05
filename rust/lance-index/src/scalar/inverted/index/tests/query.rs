@@ -2576,7 +2576,8 @@ async fn rewrite_miniblock_position_encoding(
             .iter()
             .map(|field| {
                 if field.name() == COMPRESSED_POSITION_COL {
-                    let mut metadata = field.metadata().clone();
+                    let mut metadata: std::collections::HashMap<String, String> =
+                        field.metadata().clone().into();
                     metadata.insert(
                         lance_encoding::constants::STRUCTURAL_ENCODING_META_KEY.into(),
                         lance_encoding::constants::STRUCTURAL_ENCODING_MINIBLOCK.into(),

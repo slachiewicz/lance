@@ -1082,7 +1082,7 @@ impl PostingListBuilder {
     }
 
     pub fn to_batch_with_docs(self, docs: &DocSet, schema: SchemaRef) -> Result<RecordBatch> {
-        let format_version = parse_format_version_from_metadata(schema.metadata())?;
+        let format_version = parse_format_version_from_metadata(&schema.metadata().clone().into())?;
         let legacy_positions =
             if self.with_positions && !format_version.uses_shared_position_stream() {
                 Some(self.build_legacy_positions()?)

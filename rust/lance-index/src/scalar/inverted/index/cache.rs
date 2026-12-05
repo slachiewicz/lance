@@ -514,7 +514,7 @@ impl PostingListGroup {
         batch: RecordBatch,
         posting_tail_codec: PostingTailCodec,
     ) -> Result<Self> {
-        let block_size = parse_posting_block_size(batch.schema_ref().metadata())?;
+        let block_size = parse_posting_block_size(&batch.schema_ref().metadata().clone().into())?;
         Self::new_packed_with_block_size(batch, posting_tail_codec, block_size)
     }
 
