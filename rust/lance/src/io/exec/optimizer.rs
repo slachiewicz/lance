@@ -19,11 +19,11 @@ use datafusion::{
         PhysicalOptimizerRule,
         enforce_distribution::{
             DistributionContext, PlanWithKeyRequirements, adjust_input_keys_ordering,
-            ensure_distribution, reorder_join_keys_to_inputs,
+            ensure_distribution_with_stats, reorder_join_keys_to_inputs,
         },
         optimizer::PhysicalOptimizer,
     },
-    physical_plan::{ExecutionPlan, projection::ProjectionExec},
+    physical_plan::{ExecutionPlan, StatisticsContext, projection::ProjectionExec},
 };
 use datafusion_physical_expr::{PhysicalExpr, expressions::Column};
 
@@ -241,8 +241,9 @@ impl PhysicalOptimizerRule for EnforceDistribution {
         };
 
         // Distribution enforcement needs to be applied bottom-up.
+        let stats_ctx = StatisticsContext::new();
         Ok(DistributionContext::new_default(plan)
-            .transform_up(|context| ensure_distribution(context, config))
+            .transform_up(|context| ensure_distribution_with_stats(context, config, &stats_ctx))
             .data()?
             .plan)
     }
