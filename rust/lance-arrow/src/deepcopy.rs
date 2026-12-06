@@ -295,17 +295,12 @@ mod tests {
         assert_eq!(copied_values.values().as_ref(), &[30, 31]);
     }
 
-    #[rstest::rstest]
-    #[case::whole_child(false)]
-    #[case::sliced_child(true)]
-    fn raw_struct_offset_keeps_the_selected_child_row(#[case] slice_child: bool) {
+    // Arrow 60 rejects a struct whose child is shorter than offset + len, so
+    // only the whole-child shape can still be built.
+    #[test]
+    fn raw_struct_offset_keeps_the_selected_child_row() {
         let field = Arc::new(Field::new("a", DataType::Int32, true));
         let child = Int32Array::from(vec![None, Some(20)]).to_data();
-        let child = if slice_child {
-            child.slice(1, 1)
-        } else {
-            child
-        };
         let data = ArrayDataBuilder::new(DataType::Struct(vec![field].into()))
             .len(1)
             .offset(1)
