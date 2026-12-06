@@ -1022,7 +1022,7 @@ mod tests {
     }, "column 'ts' cannot be read in key order from an index because the scan reads a list of 2 fragments that differs from the dataset's 3 fragments")]
     #[case::row_id_take(|scanner: &mut Scanner| {
         scanner.filter("_rowid IN (1, 2, 3)").unwrap();
-    }, "filter `_rowid = UInt64(1) OR _rowid = UInt64(2) OR _rowid = UInt64(3)` is not one exact search of an index on column 'ts', so an ordered read cannot apply it before the limit")]
+    }, "filter `_rowid IN ([UInt64(1), UInt64(2), UInt64(3)])` is not one exact search of an index on column 'ts', so an ordered read cannot apply it before the limit")]
     #[case::vector_search(|scanner: &mut Scanner| {
         scanner.nearest("vec", &Float32Array::from(vec![10.0, 10.0]), 30).unwrap();
     }, "the scan runs a vector search, which an ordered index read of column 'ts' cannot serve")]
