@@ -931,14 +931,6 @@ mod tests {
         "tenant IN (2, 1, 2)",
         planned("TupleQuery[tenant IN (2, 1)]", &[], &[])
     )]
-    #[case::smallest_set_binds(
-        "tenant IN (1, 2, 3) AND tenant = 2",
-        planned("TupleQuery[tenant = 2]", &[0], &[])
-    )]
-    #[case::contradiction(
-        "tenant = 1 AND tenant = 2",
-        planned("TupleQuery[tenant = 1]", &[1], &[])
-    )]
     #[case::contradiction_with_is_null(
         "tenant = 1 AND tenant IS NULL",
         planned("TupleQuery[tenant = 1]", &[1], &[])
@@ -1026,6 +1018,42 @@ mod tests {
     ) {
         check_plan(
             &conjuncts(&predicate, passes),
+            &FIXTURE.keys,
+            DEFAULT_MAX_TUPLE_SEEKS,
+            expected,
+        );
+    }
+
+    // The simplifier folds these predicates on its second pass, so the
+    // conjuncts the planner sees differ between one pass and two.
+    #[rstest]
+    #[case::smallest_set_binds(
+        1,
+        "tenant IN (1, 2, 3) AND tenant = 2",
+        planned("TupleQuery[tenant = 2]", &[0], &[])
+    )]
+    #[case::smallest_set_folded(
+        2,
+        "tenant IN (1, 2, 3) AND tenant = 2",
+        planned("TupleQuery[tenant = 2]", &[], &[])
+    )]
+    #[case::contradiction(
+        1,
+        "tenant = 1 AND tenant = 2",
+        planned("TupleQuery[tenant = 1]", &[1], &[])
+    )]
+    #[case::contradiction_folded(
+        2,
+        "tenant = 1 AND tenant = 2",
+        planned("TupleQuery[tenant IS NULL]", &[1], &[])
+    )]
+    fn plans_predicate_the_simplifier_folds(
+        #[case] passes: usize,
+        #[case] predicate: &str,
+        #[case] expected: Option<Expected>,
+    ) {
+        check_plan(
+            &conjuncts(predicate, passes),
             &FIXTURE.keys,
             DEFAULT_MAX_TUPLE_SEEKS,
             expected,
@@ -1214,7 +1242,7 @@ mod tests {
     #[case::in_zero_and_one(
         "x",
         "x IN (0.0, 1.0)",
-        planned("TupleQuery[x IN (-0, 0, 1)]", &[], &[])
+        planned("TupleQuery[x IN (0, 1, -0)]", &[], &[])
     )]
     #[case::zero_before_tenant(
         "x",

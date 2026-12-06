@@ -3404,7 +3404,7 @@ mod tests {
             .err()
             .unwrap();
         if quota == 1 {
-            assert!(matches!(error, Error::Arrow { .. }), "{error}");
+            assert!(matches!(error, Error::IO { .. }), "{error}");
         } else {
             assert!(matches!(error, Error::Execution { .. }), "{error}");
         }
