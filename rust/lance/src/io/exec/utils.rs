@@ -1385,13 +1385,13 @@ impl MetricsCollector for IndexMetrics {
 }
 
 /// Minimum estimated row width, matching DataFusion's default collect thresholds:
-/// 1 MiB / 128 Ki rows = 8 bytes per row. DataFusion uses the byte threshold instead
+/// 4 MiB / 128 Ki rows = 32 bytes per row. DataFusion uses the byte threshold instead
 /// of the row threshold whenever a byte estimate is available. This floor keeps
 /// narrow schemas from admitting more rows than the default row threshold allows.
 ///
 /// Custom threshold ratios can break that agreement. This is a planning estimate,
 /// not a bound on runtime memory, which also includes allocation and join overhead.
-const MIN_BYTES_PER_ROW: f64 = 8.0;
+const MIN_BYTES_PER_ROW: f64 = 32.0;
 
 /// Whether the columns a node emits include a materialized blob payload.
 ///
